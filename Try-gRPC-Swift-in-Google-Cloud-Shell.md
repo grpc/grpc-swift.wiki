@@ -1,5 +1,3 @@
-# Try gRPC Swift in Google Cloud Shell
-
 [Google Cloud Shell](https://cloud.google.com/shell/)
 is a free and easy-to-use Linux shell that is
 available with every Google Cloud developer account. 
