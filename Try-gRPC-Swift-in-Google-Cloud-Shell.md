@@ -8,7 +8,7 @@ You can sign up for a free Google Cloud developer account [here](https://cloud.g
 ### Open the Google Cloud Shell.
 
 Visit [console.cloud.google.com](https://console.cloud.google.com) and click on the small icon in the top bar that contains the console prompt (`>_`). The Google Cloud Shell should open at the bottom of your browser window 
-(for details about Google Cloud Shell see the [online documentation](https://cloud.google.com/shell/docs/).
+(for details about Google Cloud Shell see the [online documentation](https://cloud.google.com/shell/docs/)).
 
 ### Use `apt-get` to install packages needed to run Swift.
 	sudo apt-get update
