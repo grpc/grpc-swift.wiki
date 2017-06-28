@@ -18,9 +18,7 @@ Visit [console.cloud.google.com](https://console.cloud.google.com) and click on 
 	cd
 	mkdir -p local
 
-### Add `$HOME/local/bin` to your path by adding the following to your `.bashrc.`
-	vi ~/.bashrc
-	# and then add the following line:
+### Add `$HOME/local/bin` to your path by adding the following at the end of your `.bashrc.`
 	export PATH=.:$HOME/local/bin:$PATH
 
 ### After you've done the above step, reload `.bashrc`.
