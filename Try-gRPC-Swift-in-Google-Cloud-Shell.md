@@ -25,13 +25,13 @@ Visit [console.cloud.google.com](https://console.cloud.google.com) and click on 
 	source ~/.bashrc
 
 ### Download and install Swift in `~/local`. Note that your shell is running Ubuntu 14.04.
-	SWIFT_URL=https://swift.org/builds/swift-4.0-branch/ubuntu1404/swift-4.0-DEVELOPMENT-SNAPSHOT-2017-09-01-a/swift-4.0-DEVELOPMENT-SNAPSHOT-2017-09-01-a-ubuntu14.04.tar.gz
+        SWIFT_URL=https://swift.org/builds/swift-4.0-release/ubuntu1404/swift-4.0-RELEASE/swift-4.0-RELEASE-ubuntu14.04.tar.gz
 	echo $SWIFT_URL
 	curl -fSsL $SWIFT_URL -o swift.tar.gz 
 	tar -xzf swift.tar.gz --strip-components=2 --directory=local
 
 ### Download and install the protocol buffer compiler in `~/local`.
-	PROTOC_URL=https://github.com/google/protobuf/releases/download/v3.2.0/protoc-3.2.0-linux-x86_64.zip
+        PROTOC_URL=https://github.com/google/protobuf/releases/download/v3.4.0/protoc-3.4.0-linux-x86_64.zip
 	echo $PROTOC_URL
 	curl -fSsL $PROTOC_URL -o protoc.zip
 	unzip protoc.zip -d local
