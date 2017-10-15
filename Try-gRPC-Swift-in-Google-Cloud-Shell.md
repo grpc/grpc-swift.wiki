@@ -3,6 +3,9 @@ is a free and easy-to-use Linux shell that is
 available with every Google Cloud developer account. 
 You can sign up for a free Google Cloud developer account [here](https://cloud.google.com/free/).
 
+*Note!* Google Cloud Shell runs in a temporary virtual machine that shuts down when you sign out or are inactive. To get the hosting power of a full-time virtual machine, 
+[[try gRPC-Swift in a Google Compute Engine VM|Try-gRPC-Swift-in-a-Google-Compute-Engine-VM]].
+
 ## Set up your shell environment.
 
 ### Open the Google Cloud Shell.
