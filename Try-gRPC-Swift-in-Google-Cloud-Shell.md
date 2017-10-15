@@ -12,7 +12,9 @@ Visit [console.cloud.google.com](https://console.cloud.google.com) and click on 
 
 ### Use `apt-get` to install packages needed to run Swift.
 	sudo apt-get update
-	sudo apt-get install -y clang clang-3.8 lldb-3.8 libicu-dev libtool libcurl4-openssl-dev libbsd-dev build-essential libssl-dev uuid-dev curl unzip
+	sudo apt-get install -y clang clang-3.8 lldb-3.8 libicu-dev libtool \
+                                libcurl4-openssl-dev libbsd-dev build-essential \
+                                libssl-dev uuid-dev curl unzip
 
 ### Create a `~/local` directory for some tools that we'll download.
 	cd
