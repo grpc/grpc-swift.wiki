@@ -9,7 +9,8 @@ Visit [console.cloud.google.com](https://console.cloud.google.com) and use the m
 
 Then use the "Create Instance" link to go to a form where you can configure your VM.
 
-- For the lowest-cost instance, set the machine type to "micro".
+- Verify that the region is somewhere near you (you might use us-west1-c in California).
+- Use the default machine type. Smaller VMs might work, but Swift builds use a lot of memory.
 - Change the boot disk from the default to the Ubuntu 16.04 LTS image.
 - Under "Identity and API Access" select "Allow full access to all Cloud APIs".
 - Under "Firewall" enable both HTTP and HTTPS traffic.
