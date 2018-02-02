@@ -61,13 +61,13 @@ After your VM has been created, click on the **SSH** link in the table of VMs th
 	make
 
 ### Start the Echo server.
-	.build/debug/Echo serve &
+	.build/release/Echo serve &
 
 ### Test the server with the Echo client.
-	.build/debug/Echo get
-	.build/debug/Echo expand
-	.build/debug/Echo collect
-	.build/debug/Echo update
+	.build/release/Echo get
+	.build/release/Echo expand
+	.build/release/Echo collect
+	.build/release/Echo update
 
 ### You've done it! 
 The four services that you've called demonstrate the four API modes of gRPC: Unary, Server Streaming, Client Streaming, and Bidirectional Streaming. See 
