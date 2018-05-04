@@ -57,17 +57,17 @@ After your VM has been created, click on the **SSH** link in the table of VMs th
 	git clone https://github.com/grpc/grpc-swift
 
 ### Build the Echo example.
-	cd grpc-swift/Examples/Echo/PackageManager
+	cd grpc-swift
 	make
 
 ### Start the Echo server.
-	.build/release/Echo serve &
+	.build/debug/Echo serve &
 
 ### Test the server with the Echo client.
-	.build/release/Echo get
-	.build/release/Echo expand
-	.build/release/Echo collect
-	.build/release/Echo update
+	.build/debug/Echo get
+	.build/debug/Echo expand
+	.build/debug/Echo collect
+	.build/debug/Echo update
 
 ### You've done it! 
 The four services that you've called demonstrate the four API modes of gRPC: Unary, Server Streaming, Client Streaming, and Bidirectional Streaming. See 
