@@ -1,4 +1,3 @@
-## Proposal: Swift gRPC Interceptors
 **Author**: Michael Rebello ([@rebello95](https://twitter.com/rebello95))
 **Last modified**: 5/25/2018
 
