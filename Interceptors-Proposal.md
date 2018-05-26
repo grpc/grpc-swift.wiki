@@ -1,5 +1,8 @@
 **Author**: Michael Rebello ([@rebello95](https://twitter.com/rebello95))
+
 **Last modified**: 5/25/2018
+
+**Issue for discussion: https://github.com/grpc/grpc-swift/issues/235**
 
 ### Introduction
 **Interceptors** can be used to pre- and post-process API requests (both in HTTP and RPC technologies). **Pre-processing** occurs before a request is communicated to the server, and allows interceptors to read and/or modify the request's configurations - in some cases, even deferring or canceling the request. **Post-processing** takes place when the roundtrip from the server has completed, and provides interceptors with the ability to read response data and potentially manipulate its metadata before returning it to the initiator.
