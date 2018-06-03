@@ -1,6 +1,6 @@
 **Author**: Michael Rebello ([@rebello95](https://twitter.com/rebello95))
 
-**Last modified**: 5/25/2018
+**Last modified**: 6/3/2018
 
 **Issue for discussion: https://github.com/grpc/grpc-swift/issues/235**
 
@@ -50,7 +50,52 @@ def intercept(client_call):
 	<finish doing some stuff with response>
 ```
 
-### Implementation
+### Implementations
+#### Option 1: Asynchronous
+Though other languages do not utilize asynchronous gRPC filters, we could take this approach with Swift, which would allow for some additional functionality. For example:
+
+```swift
+protocol AsyncInterceptor {
+    // Allow the interceptor to be instantiated based on the context of a call.
+    // If `nil` is returned, the interceptor will not be called for future
+    // responses of this request.
+    init?(method: String, style: callStyle)
+
+    // Called before the request starts, allowing the interceptor to modify the
+    // metadata prior to starting. Calling `completion` will continue to the
+    // next interceptor until the request starts.
+    func onStart(metadata: Metadata, completion: @escaping (Metadata) -> Void)
+
+    // Called for *every request* (including each piece of data send over
+    // bidirectional streams). The interceptor must call `completion` when it's
+    // done processing the `data`. Notice that it is possible to manipulate the
+    // `data` before doing so.
+    func onRequest(request: Data, completion: @escaping (Data) -> Void)
+
+    // Called for *every response* (including each piece of data received over
+    // bidirectional streams). Like `onRequest`, the interceptor may manipulate
+    // the `data` prior to calling `completion`.
+    func onResponse(response: Data, completion: (Data) -> Void)
+
+    // Called when a status is received from the server. `completion` must be
+    // called by the interceptor.
+    func onStatus(status: ServerStatus, completion: (ServerStatus) -> Void)
+}
+```
+
+In this case, each interceptor would be provided the option to be instantiated given the context of a request. The channel would then call interceptors based on their order/priority, and continue calling them back as needed throughout the request's lifecycle.
+
+Pros
+- Works very well with bidirectional streaming, as each closure can be called as many times as needed as pieces of data are sent/received
+- Since the interceptor is instantiated, it can maintain its own state as needed (such as storing arbitrary data while waiting for a response)
+- Easier to break up chunks of code within an interceptor
+
+Cons
+- Breaks consistency with other languages supported by gRPC
+- New instances of each interceptor are instantiated for each API call
+- Interceptor consumers can become more complicated since they aren't forced into using a synchronous workflow
+
+#### Option 2: Synchronous
 In order to maintain a consistent approach across languages, Swift should adopt a similar approach to handling interceptors. An interceptor may be any type conforming to a protocol conceptually equivalent to:
 
 ```swift
@@ -85,15 +130,18 @@ public final class InterceptableCall {
 }
 ```
 
-#### Streaming
-Swift interceptors will be called in the following way. This approach will allow both unary requests and bi-directional streams to treat interceptors the same way.
-- Each interceptor is called with `intercept(...)` prior to the request's **initial** call
-- Upon receiving the **first** response, the interceptor receives the `CallResult`, and completes
+Bidirectional streaming would not work very well with this approach since multiple pieces of data cannot be passed down the chain of `next()` / `cancel()` functions. The basic streaming functionality that would be supported by the synchronous approach is calling `intercept(...)` before the **initial** request, and returning a result on the **first** response. Subsequent requests/responses would not be passed to the interceptors.
 
-**Note**: This does have the downside of disallowing interceptors from knowing about sequential data that is passed up or down the stream. The approach is in-line with other languages' implementations, but we should consider potentially adding support for subscribing to multiple/future data transfers over a single stream.
+Pros
+- Consistent with other languages supported by gRPC
+- Forcing consumers to use a synchronous flow can make their interceptors simpler
+
+Cons
+- Does not work well with bidirectional streaming (causing consumers to miss subsequent data sent/received after the first request/response)
+- Forces all functionality of an interceptor to be controlled by a single function, which may be unwieldy for consumers with large interceptors
 
 #### Request deferral
-Interceptors are sometimes used to defer requests, causing them to happen at a time in the near future. With the proposed approach, since this process is synchronous, deferral may be handled by interceptors by simply waiting to call `next()`.
+Interceptors are sometimes used to defer requests, causing them to happen at a time in the near future. With the proposed approaches, deferral may be handled by interceptors by simply waiting to call `completion()` (asynchronous) or `next()` (synchronous).
 
 #### Channel integration
 To start up a channel with a given set of interceptors, an argument will be added to `Channel`'s designated initializers. Each instance will maintain a private reference to a `[Interceptor.Type]` variable.
@@ -101,24 +149,3 @@ To start up a channel with a given set of interceptors, an argument will be adde
 An additional nicety would be to add `addInterceptor(interceptor:priority:)` and `removeInterceptor(interceptor:)` functions. These would allow managers of a given channel to inject and remove interceptors on-the-fly as needed. This functionality is useful to consumers who add multiple interceptors from different codepaths which all share the same channel.
 
 Adding these functions would require interceptors to have a **"priority"**, as the caller is not exposed to the current state of a channel's interceptors. The priority assigned to an interceptor would dictate its order in the call stack. Interceptors with matching priorities are **not** guaranteed to be called in the same order for every request - only that they will be called before those with lesser priorities. Thus, "priority" is more of a "preference of call order" in this case.
-
-### Alternatives
-An alternative approach was considered which would instantiate interceptors and use them **asynchronously**:
-
-```swift
-protocol AsyncInterceptor {
-  init?(call: InterceptableCall)
-
-  func handleResponse(_ result: CallResult) -> CallResult
-}
-```
-
-In this case, each interceptor would be provided the option to be instantiated given the context of an `InterceptableCall`. Interceptors would then be `compactMap`ped from the channel, and eventually called with `didReceiveResponse(...)` (instead of being returned the `CallResult` synchronously after calling `next()`).
-
-Pros
-- Asynchronous and easier to break up chunks of code within an interceptor
-
-Cons
-- Breaks consistency with all other languages supported by gRPC
-- New instances of each interceptor are instantiated for each API call
-- Leads to more complex filters due to the loss of synchronous workflow
