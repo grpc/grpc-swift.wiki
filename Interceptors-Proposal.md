@@ -77,10 +77,10 @@ protocol AsyncInterceptor {
 
     /// Called for *every response* (including each message received over bidirectional streams). Like
     /// `onRequest`, the interceptor may manipulate the `data` prior to calling `completion`.
-    func onResponse(response: Data, completion: (Data) -> Void)
+    func onResponse(response: Data, completion: @escaping (Data) -> Void)
 
     /// Called when a status is received from the server. `completion` must be called by the interceptor.
-    func onStatus(status: ServerStatus, completion: (ServerStatus) -> Void)
+    func onStatus(status: ServerStatus, completion: @escaping (ServerStatus) -> Void)
 }
 ```
 
