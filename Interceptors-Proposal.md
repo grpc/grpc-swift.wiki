@@ -1,6 +1,6 @@
 **Author**: Michael Rebello ([@rebello95](https://twitter.com/rebello95))
 
-**Last modified**: 6/3/2018
+**Last modified**: 6/4/2018
 
 **Issue for discussion: https://github.com/grpc/grpc-swift/issues/235**
 
@@ -55,30 +55,31 @@ def intercept(client_call):
 Though other languages do not utilize asynchronous gRPC filters, we could take this approach with Swift, which would allow for some additional functionality. For example:
 
 ```swift
+enum InterceptorAction {
+    case next(Metadata)
+    case cancel
+}
+
 protocol AsyncInterceptor {
-    // Allow the interceptor to be instantiated based on the context of a call.
-    // If `nil` is returned, the interceptor will not be called for future
-    // responses of this request.
-    init?(method: String, style: callStyle)
+    /// Allow the interceptor to be instantiated based on the context of a call. If `nil` is returned, the
+    /// interceptor will not be called for future responses of this request.
+    init?(method: String, style: CallStyle)
 
-    // Called before the request starts, allowing the interceptor to modify the
-    // metadata prior to starting. Calling `completion` will continue to the
-    // next interceptor until the request starts.
-    func onStart(metadata: Metadata, completion: @escaping (Metadata) -> Void)
+    /// Called before the request starts, allowing the interceptor to modify the metadata prior to starting.
+    /// Calling `completion` will either a) continue to the next interceptor until the request starts, or b)
+    /// cancel the request (depending on the action passed).
+    func onStart(metadata: Metadata, completion: @escaping (InterceptorAction) -> Void)
 
-    // Called for *every request* (including each piece of data send over
-    // bidirectional streams). The interceptor must call `completion` when it's
-    // done processing the `data`. Notice that it is possible to manipulate the
-    // `data` before doing so.
+    /// Called for *every request message sent* (including each message sent over bidirectional streams). The
+    /// interceptor must call `completion` when it's done processing the `data`. Notice that it is possible to
+    /// manipulate the `data` beforehand.
     func onRequest(request: Data, completion: @escaping (Data) -> Void)
 
-    // Called for *every response* (including each piece of data received over
-    // bidirectional streams). Like `onRequest`, the interceptor may manipulate
-    // the `data` prior to calling `completion`.
+    /// Called for *every response* (including each message received over bidirectional streams). Like
+    /// `onRequest`, the interceptor may manipulate the `data` prior to calling `completion`.
     func onResponse(response: Data, completion: (Data) -> Void)
 
-    // Called when a status is received from the server. `completion` must be
-    // called by the interceptor.
+    /// Called when a status is received from the server. `completion` must be called by the interceptor.
     func onStatus(status: ServerStatus, completion: (ServerStatus) -> Void)
 }
 ```
@@ -130,7 +131,7 @@ public final class InterceptableCall {
 }
 ```
 
-Bidirectional streaming would not work very well with this approach since multiple pieces of data cannot be passed down the chain of `next()` / `cancel()` functions. The basic streaming functionality that would be supported by the synchronous approach is calling `intercept(...)` before the **initial** request, and returning a result on the **first** response. Subsequent requests/responses would not be passed to the interceptors.
+Bidirectional streaming would not work very well with this approach since multiple messages cannot be passed down the chain of `next()` / `cancel()` functions. The basic streaming functionality that would be supported by the synchronous approach is calling `intercept(...)` before the **initial** request, and returning a result on the **first** response. Subsequent requests/responses would not be passed to the interceptors.
 
 Pros
 - Consistent with other languages supported by gRPC
@@ -148,4 +149,4 @@ To start up a channel with a given set of interceptors, an argument will be adde
 
 An additional nicety would be to add `addInterceptor(interceptor:priority:)` and `removeInterceptor(interceptor:)` functions. These would allow managers of a given channel to inject and remove interceptors on-the-fly as needed. This functionality is useful to consumers who add multiple interceptors from different codepaths which all share the same channel.
 
-Adding these functions would require interceptors to have a **"priority"**, as the caller is not exposed to the current state of a channel's interceptors. The priority assigned to an interceptor would dictate its order in the call stack. Interceptors with matching priorities are **not** guaranteed to be called in the same order for every request - only that they will be called before those with lesser priorities. Thus, "priority" is more of a "preference of call order" in this case.
+Adding these functions would require interceptors to have a **"priority"**, as the caller is not exposed to the current state of a channel's interceptors. The priority assigned to an interceptor would dictate its order in the call stack. Interceptors with matching priorities are **not** guaranteed to be called in the same order for every request message - only that they will be called before those with lesser priorities. Thus, "priority" is more of a "preference of call order" in this case.
