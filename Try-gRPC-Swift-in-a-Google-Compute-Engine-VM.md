@@ -60,6 +60,9 @@ After your VM has been created, click on the **SSH** link in the table of VMs th
 	cd grpc-swift
 	make
 
+If you have build errors, try this instead of `make`:
+        swift build -Xcc -ISources/BoringSSL/include/openssl -Xlinker -lz
+
 ### Start the Echo server.
 	.build/debug/Echo serve &
 
