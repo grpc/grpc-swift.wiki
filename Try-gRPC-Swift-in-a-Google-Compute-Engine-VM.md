@@ -40,13 +40,13 @@ After your VM has been created, click on the **SSH** link in the table of VMs th
 	source ~/.bashrc
 
 ### Download and install Swift in `~/local`. Note that your VM is running Ubuntu 16.04.
-	SWIFT_URL=https://swift.org/builds/swift-4.0.3-release/ubuntu1604/swift-4.0.3-RELEASE/swift-4.0.3-RELEASE-ubuntu16.04.tar.gz
+	SWIFT_URL=https://swift.org/builds/swift-5.0.1-release/ubuntu1604/swift-5.0.1-RELEASE/swift-5.0.1-RELEASE-ubuntu16.04.tar.gz
 	echo $SWIFT_URL
 	curl -fSsL $SWIFT_URL -o swift.tar.gz 
 	tar -xzf swift.tar.gz --strip-components=2 --directory=local
 
 ### Download and install the protocol buffer compiler in `~/local`.
-	PROTOC_URL=https://github.com/google/protobuf/releases/download/v3.4.0/protoc-3.4.0-linux-x86_64.zip
+	PROTOC_URL=https://github.com/protocolbuffers/protobuf/releases/download/v3.7.1/protoc-3.7.1-linux-x86_64.zip
 	echo $PROTOC_URL
 	curl -fSsL $PROTOC_URL -o protoc.zip
 	unzip protoc.zip -d local
