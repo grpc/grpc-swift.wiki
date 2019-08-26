@@ -22,7 +22,7 @@ A quick 1-2 sentence description of the solution's package, like you might see i
 | **Package Name** | `swift-grpc` |
 | **Module Name** | `GRPC` |
 | **Proposed Maturity Level** | [Sandbox](https://github.com/swift-server/sswg/blob/master/process/incubation.md#process-diagram) |
-| **License** | [TBD](https://choosealicense.com/) |
+| **License** | [Apache 2](http://www.apache.org/licenses/LICENSE-2.0) |
 | **Dependencies** | List your dependencies (and their versions), with links |
 
 ## Introduction
