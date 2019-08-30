@@ -18,7 +18,7 @@ A gRPC client and server library with code generation.
 | **Module Name** | `GRPC` |
 | **Proposed Maturity Level** | [Sandbox](https://github.com/swift-server/sswg/blob/master/process/incubation.md#process-diagram) |
 | **License** | [Apache 2](http://www.apache.org/licenses/LICENSE-2.0) |
-| **Dependencies** |[SwiftNIO 2.2][nio], [SwiftNIO HTTP2 1.5][nio-h2], [SwiftNIO SSL 2.4][nio-ssl], [SwiftNIO Transport Services 1.1][nio-ts], [SwiftProtobuf 1.5][sw-protobuf], [SwiftLog 1.0][sw-log], [Commander 0.8][commander]|
+| **Dependencies** |[SwiftNIO 2.2][nio], [SwiftNIO HTTP2 1.5][nio-h2], [SwiftNIO SSL 2.4][nio-ssl], [SwiftNIO Transport Services 1.1][nio-ts], [SwiftProtobuf 1.5][sw-protobuf], [SwiftLog 1.0][sw-log]|
 
 ## Introduction
 
@@ -613,7 +613,6 @@ Describe alternative approaches to addressing the same problem, and
 why you chose this approach instead.
 
 
-[commander]: https://github.com/kylef/commander
 [echo-example]: https://github.com/grpc/grpc-swift/tree/nio/Sources/Examples/Echo.
 [grpc-backoff]: https://github.com/grpc/grpc/blob/master/doc/connection-backoff.md
 [grpc-chan-args]: https://grpc.github.io/grpc/cpp/group__grpc__arg__keys.html
