@@ -1,7 +1,7 @@
 # gRPC Swift
 
 * Proposal: SSWG-NNNN
-* Authors: [Daniel Alm](https://github.com/MrMage), [George Barnett](https://github.com/glbrntt), [Tim Burks](https://github.com/timburks), [Michael Rebello](https://github.com/rebello95)
+* Authors: [Daniel Alm (Timing)](https://github.com/MrMage), [George Barnett (Apple)](https://github.com/glbrntt), [Tim Burks (Google)](https://github.com/timburks), [Michael Rebello (Lyft)](https://github.com/rebello95)
 * Sponsor(s): TBD
 * Review Manager: TBD
 * Status: **Implemented**
