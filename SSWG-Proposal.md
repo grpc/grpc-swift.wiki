@@ -55,25 +55,24 @@ of gRPC Swift:
 
 ## Detailed design
 
-This sections assumes you have read the [RouteGuide][route-guide] tutorial.
+This sections assumes you have read the [Route Guide][route-guide] tutorial.
 
 ### Server
 
 The Server's NIO pipeline follows:
 
 * `NIOSSLHandler` (if TLS is being used)
-* If HTTP/1 (i.e. gRPC-Web):
+* If HTTP/1 (i.e. [gRPC-Web][grpc-web]):
   * `HTTPServerPipelineHandler`
   * `WebCORSHandler` (gRPC Swift)
-* Otherwise (i.e. standard gRPC):
+* Otherwise (i.e. HTTP/2, "standard" gRPC):
   * `NIOHTTP2Handler`
   * `HTTP2StreamMultiplexer`
   * `HTTP2ToHTTP1ServerCodec`
 * `HTTP1ToRawGRPCServerCodec` (gRPC Swift): translates HTTP/1 types to gRPC 
-  metadata and length-prefixed messages, it also handles request/response state, 
-  compression (not yet implemented) and message buffering since messages may span
-  multiple frames. It is "Raw" since the messages are bytes (i.e. not deserialized
-  Protobuf messages).
+  metadata and length-prefixed messages, it also handles request/response state
+  and message buffering since messages may span multiple frames. It is "Raw" 
+  since the messages are bytes (i.e. not deserialized Protobuf messages).
 * `GRPCChannelHandler` (gRPC Swift): configures the pipeline on receiving the 
   request head by looking at the request URI and finding an appropriate service 
   provider. This handler is removed from the pipeline when the handler has 
@@ -124,7 +123,7 @@ let configuration = Server.Configuration(
   eventLoopGroup: eventLoopGroup,
   // Array of CallHandlerProviders, i.e. the services to offer.
   serviceProviders: [ServiceProviderImpl()]
-  // An error delegate (optional).
+  // An error delegate.
   errorDelegate: nil,
   // TLS configuration, a subset of NIO's TLSConfiguration.
   tls: nil
@@ -138,8 +137,17 @@ to (host and port, Unix domain socket), the event loop group it use, TLS
 configuration (optional), error delegate (optional) and a list of
 `CallHandlerProvider`s which it may use to serve requests.
 
-The server also supports [gRPC-Web][grpc-web] via a handler which configures the
-pipeline based on the HTTP version of the request.
+#### Overview of Server Types
+
+- `Server`: for starting a Server.
+- `CallHandlerProvider`: protocol to which generated service protocols conform,
+  users implement methods on the generated protocol to provide their service logic.
+- `StatusOnlyCallContext`: context provided to unary RPCs.
+- `StreamingResponseCallContext`: context provided to server streaming and
+  bidirectional streaming RPCs.
+- `UnaryResponseCallContext`: context provided to client streaming RPCs.
+- `BaseCallHandler`: NIO channel handler from which other channel handlers for 
+  different RPC types are derived.
 
 ### Client
 
@@ -153,10 +161,9 @@ Each call is made on an HTTP/2 stream channel whose pipeline is:
 
 * `HTTP2ToHTTP1ClientCodec`
 * `HTTP1ToRawGRPCClientCodec` (gRPC Swift): translates HTTP/1 types into gRPC metadata and
-  length-prefixed messages, it also handles request/response state, compression
-  (not yet implemented) and message buffering since messages may span multiple
-  frames. It is "Raw" since the emitted messages are just bytes and not yet
-  typed.
+  length-prefixed messages, it also handles request/response state and message buffering
+  since messages may span multiple frames. It is "Raw" since the emitted messages are just
+  bytes and not serialized Protobuf messages.
 * `GRPCClientCodec` (gRPC Swift): handles encoding/decoding of messages.
 * `ClientRequestChannelHandler` (gRPC Swift): handles sending messages from the client, has
   unary and streaming versions.
@@ -171,7 +178,7 @@ omitted for brevity.
 
 The differences between the four call types are just in their construction and 
 request and response handlers.
-  
+
 #### Making Calls
 
 The user makes RPC calls using a generated client and receives a `ClientCall`:
@@ -343,12 +350,23 @@ public protocol ConnectivityStateDelegate {
 }
 ```
 
+#### Overview of Client Types
+
+- `ClientConnection`: manages the connection to a gRPC server.
+- `GRPCClient` and `GRPCServiceClient`: protocols to which clients conform, 
+  providing factory methods for initiating RPCs.
+- `ClientCall`: base protocol which all RPC call types conform to.
+- `StreamingRequestClientCall` extension of `ClientCall` for RPCs which have
+  client streaming (client-streaming and bidirectional streaming).
+- `UnaryResponseClientCall` extension of `ClientCall` for RPCs which have
+  unary respones (unary and client-streaming).
+
 ### Apple Platform Support
 
 The library also provides a means to run using NIO Transport Services instead
 where it’s supported on Apple platforms. The user only has to provide a
-correctly typed `EventLoopGroup` in their `Configuration` and we’ll pick the
-appropriate bootstrap. To aid this we provide some utility functions:
+correctly typed `EventLoopGroup` in their `Configuration` and gRPC Swift will 
+pick the appropriate bootstrap. To aid this we provide some utility functions:
 
 ```swift
 public enum NetworkPreference {
